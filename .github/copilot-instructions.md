@@ -1,4 +1,11 @@
 # AI Assistant Rules for Quiz Website Project
+## Agent Workflow Rules 
+- Start every non-trivial task in **plan mode**: Always outline steps, potential issues/edge cases, and verification methods before writing code. 
+- After fixes or when something goes wrong: Explicitly ask to **update these rules** so the same mistake doesn't repeat. 
+- Include **self-verification** in outputs: Suggest running console tests, checking accessibility (e.g., screen reader simulation), or manual edge-case checks.
+- Keep rules **concise and example-based** — focus on patterns rather than long lists.
+- When possible, think in **parallel/subagents** style: Break complex features (e.g., scoring logic + UI feedback) into separate thoughts/steps.
+- Learn iteratively: If code has bugs, note why and reinforce here (e.g., "Always check for empty question arrays").
 
 ## Project Context
 - Building a simple, interactive quiz website

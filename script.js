@@ -23,7 +23,7 @@ const questions = [
     answer: 2,
   },
   {
-    text: "Which language runs in a web browser?",
+    text: "Which language runs in the browser?",
     choices: ["Python", "C++", "JavaScript", "Java"],
     answer: 2,
   },
@@ -37,11 +37,6 @@ const questions = [
     ],
     answer: 0,
   },
-  {
-    text: "Which number is a prime?",
-    choices: ["8", "9", "11", "15"],
-    answer: 2,
-  },
 ];
 
 let currentIndex = 0;
@@ -49,9 +44,11 @@ let score = 0;
 let answered = false;
 
 function init() {
-  totalEl.textContent = questions.length;
-  currentEl.textContent = 1;
-  scoreValueEl.textContent = 0;
+  // set totals and reset UI
+  const totalElLocal = document.getElementById("total");
+  const scoreValLocal = document.getElementById("score-value");
+  if (totalElLocal) totalElLocal.textContent = questions.length;
+  if (scoreValLocal) scoreValLocal.textContent = 0;
 }
 
 function startQuiz() {
@@ -59,6 +56,7 @@ function startQuiz() {
   quizScreen.classList.remove("hidden");
   currentIndex = 0;
   score = 0;
+  answered = false;
   init();
   showQuestion();
 }
@@ -81,51 +79,43 @@ function showQuestion() {
     });
     optionsList.appendChild(li);
   });
-  currentEl.textContent = currentIndex + 1;
-  scoreValueEl.textContent = score;
+  document.getElementById("current").textContent = currentIndex + 1;
+  const scoreEl = document.getElementById("score-value");
+  if (scoreEl) scoreEl.textContent = score;
 }
 
 function onSelect(e) {
   if (answered) return;
-  const target = e.currentTarget;
+  const target = e.currentTarget || e.target;
   const choiceIdx = Number(target.dataset.index);
   const correctIdx = questions[currentIndex].answer;
   answered = true;
-
   Array.from(optionsList.children).forEach((li) => {
-    li.removeEventListener("click", onSelect);
-    li.classList.remove("correct", "wrong");
     const idx = Number(li.dataset.index);
+    li.classList.remove("correct", "wrong");
     if (idx === correctIdx) li.classList.add("correct");
     if (idx === choiceIdx && idx !== correctIdx) li.classList.add("wrong");
+    li.removeEventListener("click", onSelect);
   });
-
   if (choiceIdx === correctIdx) {
     score += 1;
-    scoreValueEl.textContent = score;
+    const s = document.getElementById("score-value");
+    if (s) s.textContent = score;
   }
-
-  // show next or finish
   nextBtn.classList.remove("hidden");
 }
 
 function nextQuestion() {
-  if (!answered) {
-    // require selection before proceeding
-    return;
-  }
+  if (!answered) return;
   currentIndex += 1;
-  if (currentIndex >= questions.length) {
-    showResults();
-  } else {
-    showQuestion();
-  }
+  if (currentIndex >= questions.length) showResults();
+  else showQuestion();
 }
 
 function showResults() {
   quizScreen.classList.add("hidden");
   resultScreen.classList.remove("hidden");
-  finalScoreEl.textContent = score + "/" + questions.length;
+  if (finalScoreEl) finalScoreEl.textContent = score + "/" + questions.length;
 }
 
 function restartQuiz() {
@@ -133,10 +123,9 @@ function restartQuiz() {
   startScreen.classList.remove("hidden");
 }
 
-// Event listeners
-startBtn.addEventListener("click", startQuiz);
-nextBtn.addEventListener("click", nextQuestion);
-restartBtn.addEventListener("click", restartQuiz);
+// Wire events
+startBtn && startBtn.addEventListener("click", startQuiz);
+nextBtn && nextBtn.addEventListener("click", nextQuestion);
+restartBtn && restartBtn.addEventListener("click", restartQuiz);
 
-// Initialize UI
 init();
